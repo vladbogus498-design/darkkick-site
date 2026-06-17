@@ -1,15 +1,22 @@
 export function Footer() {
   return (
-    <footer
-      id="kontakt"
-      className="border-t border-[#333333]/10 bg-[#FFFDF6] px-5 py-8 text-sm text-[#333333]/60 sm:px-8"
-    >
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-serif text-xl font-semibold text-[#333333]">
-          darkkick.com
-        </p>
-        <p>Beauty scout cenowy. Porównujemy oferty, nie prowadzimy sprzedaży.</p>
-      </div>
+    <footer className="mx-auto flex max-w-[1330px] flex-col gap-5 px-4 pb-8 pt-4 text-[13px] text-[#2F2926]/62 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <p className="font-serif text-3xl text-[#2F2926]">darkkick</p>
+      <p>© 2026 darkkick.com</p>
+      <nav className="flex flex-wrap gap-x-8 gap-y-2">
+        <a href="#top" className="hover:text-[#FF7FA0]">
+          O nas
+        </a>
+        <a href="#comparison" className="hover:text-[#FF7FA0]">
+          Jak to działa?
+        </a>
+        <a href="#alerts" className="hover:text-[#FF7FA0]">
+          Kontakt
+        </a>
+        <a href="/privacy" className="hover:text-[#FF7FA0]">
+          FAQ
+        </a>
+      </nav>
     </footer>
   );
 }
