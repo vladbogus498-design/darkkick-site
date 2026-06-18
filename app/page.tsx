@@ -1,399 +1,440 @@
-import Image from "next/image";
+"use client";
 
-const apkDownloadUrl =
-  "https://github.com/vladbogus498-design/my_messenger/releases/download/v1.0.0/app-release.11.zip";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 
-const githubUrl = "https://github.com/vladbogus498-design/my_messenger";
+const navItems = [
+  { label: "Возможности", href: "#features" },
+  { label: "Интерфейс", href: "#screenshots" },
+  { label: "Скачать", href: "#download" },
+];
 
 const features = [
   {
-    title: "Чаты",
-    text: "Личные диалоги, группы и быстрый обмен сообщениями без лишнего шума.",
+    title: "Приватность по умолчанию",
+    text: "Сквозное шифрование, исчезающие сообщения и локальные ключи без лишних настроек.",
+    stat: "E2E",
   },
   {
-    title: "Звонки",
-    text: "Голосовое общение внутри приватного пространства DARKKICK.",
+    title: "Команды без шума",
+    text: "Темы, быстрые ответы, закрепы и умные пространства для проектов, друзей и комьюнити.",
+    stat: "0 ms",
   },
   {
-    title: "Профиль",
-    text: "Минимальная идентичность, контроль видимости и темный стиль по умолчанию.",
+    title: "Премиальный фокус",
+    text: "Тихие уведомления, ночной интерфейс и аккуратные жесты, которые не отвлекают от разговора.",
+    stat: "24/7",
+  },
+  {
+    title: "Безопасный обмен",
+    text: "Файлы, голосовые, медиа и ссылки защищены тем же приватным контуром, что и сообщения.",
+    stat: "4K",
   },
 ];
 
-function DownloadIcon({ className = "h-4 w-4" }: { className?: string }) {
+const messages = [
+  { who: "Ava", text: "Закрытый канал готов. Ключи обновились автоматически.", align: "left" },
+  { who: "You", text: "Отлично. Запускаем Dark Room для команды.", align: "right" },
+  { who: "Mika", text: "Вижу файлы, доступ только у ядра проекта.", align: "left" },
+];
+
+const screenshots = [
+  {
+    label: "Dark Room",
+    title: "Чаты",
+    lines: ["Private launch", "Design vault", "Voice sync"],
+  },
+  {
+    label: "Encrypted",
+    title: "Диалог",
+    lines: ["Signal locked", "Media hidden", "Timer 04:12"],
+  },
+  {
+    label: "Command",
+    title: "Профиль",
+    lines: ["Stealth mode", "Trusted devices", "Key rotation"],
+  },
+];
+
+const fadeUp = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.72, ease: "easeOut" },
+} as const;
+
+function Logo() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path d="M12 4v11" />
-      <path d="m7 10 5 5 5-5" />
-      <path d="M5 20h14" />
-    </svg>
+    <a href="#" className="flex items-center gap-3" aria-label="Darkkick home">
+      <span className="grid size-10 place-items-center rounded-xl bg-[#A020F0] text-lg font-black text-white shadow-[0_0_40px_rgba(160,32,240,0.55)]">
+        D
+      </span>
+      <span className="text-lg font-semibold tracking-wide">Darkkick</span>
+    </a>
   );
 }
 
-function ArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
+function Header() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="m13 6 6 6-6 6" />
-    </svg>
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
+      <motion.div
+        initial={{ opacity: 0, y: -18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="glass mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-4 py-3 sm:px-5"
+      >
+        <Logo />
+
+        <nav className="hidden items-center gap-8 text-sm text-white/72 md:flex">
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href} className="transition hover:text-white">
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <a
+          href="#download"
+          className="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-[#A020F0] hover:text-white md:inline-flex"
+        >
+          Получить доступ
+        </a>
+
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className="glass grid size-11 place-items-center rounded-xl md:hidden"
+          aria-label="Открыть меню"
+          aria-expanded={open}
+        >
+          <span className="relative block h-4 w-5">
+            <span className={`absolute left-0 h-0.5 w-5 rounded-full bg-white transition ${open ? "top-2 rotate-45" : "top-0"}`} />
+            <span className={`absolute left-0 top-2 h-0.5 w-5 rounded-full bg-white transition ${open ? "opacity-0" : "opacity-100"}`} />
+            <span className={`absolute left-0 h-0.5 w-5 rounded-full bg-white transition ${open ? "top-2 -rotate-45" : "top-4"}`} />
+          </span>
+        </button>
+      </motion.div>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.nav
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="glass mx-auto mt-3 flex max-w-7xl flex-col gap-2 rounded-2xl p-3 md:hidden"
+          >
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-4 py-3 text-sm text-white/78 transition hover:bg-white/10 hover:text-white"
+              >
+                {item.label}
+              </a>
+            ))}
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
+    </header>
   );
 }
 
-function MessengerShot({ compact = false }: { compact?: boolean }) {
-  const messages = [
-    ["DARKKICK", "Сообщение исчезнет через 24 часа"],
-    ["Vlad", "Без номера. Без лишних данных."],
-    ["Ari", "Звонок защищен"],
-  ];
-
+function HeroPhone() {
   return (
-    <div
-      className={
-        compact
-          ? "w-[min(76vw,310px)] rounded-[34px] border border-white/12 bg-[#050506] p-2 shadow-[0_0_70px_rgba(109,40,217,0.34),0_28px_80px_rgba(0,0,0,0.9)]"
-          : "w-full rounded-[28px] border border-white/10 bg-[#050506] p-2 shadow-[0_0_90px_rgba(109,40,217,0.32),0_36px_120px_rgba(0,0,0,0.86)] sm:rounded-[42px] sm:p-3"
-      }
+    <motion.div
+      initial={{ opacity: 0, y: 44, rotate: 4 }}
+      animate={{ opacity: 1, y: 0, rotate: 0 }}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+      className="relative mx-auto w-full max-w-[360px] lg:max-w-[410px]"
     >
-      <div className="overflow-hidden rounded-[26px] border border-white/[0.07] bg-black sm:rounded-[34px]">
-        <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#08080a] px-4 py-4 sm:px-6 sm:py-5">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.22em] text-purple-300/80">
-              Secure messenger
-            </p>
-            <p className="mt-1 text-[22px] font-black uppercase leading-none tracking-[-0.05em] text-white sm:text-[28px]">
-              DARKKICK
-            </p>
+      <div className="absolute -inset-8 rounded-[3rem] bg-[#A020F0]/25 blur-3xl" />
+      <div className="glass-deep noise purple-ring relative overflow-hidden rounded-[2.2rem] p-3">
+        <div className="rounded-[1.65rem] border border-white/10 bg-black/58 p-4">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-[0.32em] text-[#A020F0]">Dark Room</p>
+              <h3 className="mt-1 text-xl font-semibold">Launch team</h3>
+            </div>
+            <div className="size-10 rounded-full border border-white/15 bg-white/10" />
           </div>
-          <div className="flex gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-purple-400 shadow-[0_0_16px_rgba(168,85,247,1)]" />
-            <span className="h-2 w-2 rounded-full bg-white/30" />
-            <span className="h-2 w-2 rounded-full bg-white/15" />
-          </div>
-        </div>
 
-        <div className="grid gap-3 p-4 sm:grid-cols-[0.86fr_1.14fr] sm:gap-0 sm:p-0">
-          <div className="space-y-2 sm:border-r sm:border-white/[0.07] sm:p-5">
-            {messages.map(([name, text], index) => (
-              <div
-                key={name}
-                className={`rounded-2xl border p-3 ${
-                  index === 0
-                    ? "border-purple-400/40 bg-purple-500/12"
-                    : "border-white/[0.07] bg-white/[0.035]"
+          <div className="space-y-3">
+            {messages.map((message, index) => (
+              <motion.div
+                key={message.text}
+                initial={{ opacity: 0, x: message.align === "right" ? 20 : -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.45 + index * 0.16, duration: 0.42 }}
+                className={`max-w-[82%] rounded-2xl border px-4 py-3 ${
+                  message.align === "right"
+                    ? "ml-auto border-[#A020F0]/40 bg-[#A020F0]/24"
+                    : "border-white/10 bg-white/9"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-[11px] font-black text-black">
-                    {name.slice(0, 1)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-bold text-white">
-                      {name}
-                    </p>
-                    <p className="truncate text-[11px] text-zinc-500">{text}</p>
-                  </div>
-                </div>
-              </div>
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/42">
+                  {message.who}
+                </p>
+                <p className="text-sm leading-relaxed text-white/86">{message.text}</p>
+              </motion.div>
             ))}
           </div>
 
-          <div className="min-h-[280px] bg-[radial-gradient(circle_at_70%_0%,rgba(109,40,217,0.24),transparent_38%),#030304] p-4 sm:min-h-[520px] sm:p-6">
-            <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
-              <div>
-                <p className="text-[15px] font-bold text-white">Private room</p>
-                <p className="mt-1 text-[11px] text-purple-300">online now</p>
-              </div>
-              <div className="h-10 w-10 rounded-full border border-purple-400/40 bg-purple-500/10" />
+          <div className="mt-5 rounded-2xl border border-white/10 bg-white/7 p-3">
+            <div className="mb-3 flex items-center justify-between text-xs text-white/46">
+              <span>Encrypted upload</span>
+              <span>86%</span>
             </div>
-
-            <div className="mt-8 space-y-4">
-              <div className="mr-10 rounded-2xl rounded-tl-md border border-white/[0.08] bg-white/[0.055] p-4 text-[13px] leading-6 text-zinc-200">
-                Без границ. Без слежки.
-              </div>
-              <div className="ml-12 rounded-2xl rounded-tr-md bg-purple-600 p-4 text-[13px] leading-6 text-white shadow-[0_0_34px_rgba(124,58,237,0.5)]">
-                Минимум данных. Максимум контроля.
-              </div>
-              <div className="mr-16 rounded-2xl rounded-tl-md border border-white/[0.08] bg-white/[0.055] p-4 text-[13px] leading-6 text-zinc-200">
-                Звонок начнется в защищенном режиме.
-              </div>
-            </div>
-
-            <div className="mt-10 flex items-center gap-3 rounded-full border border-white/[0.08] bg-black/70 p-2">
-              <div className="h-9 flex-1 rounded-full bg-white/[0.06]" />
-              <div className="grid h-9 w-9 place-items-center rounded-full bg-white text-black">
-                <ArrowIcon />
-              </div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/10">
+              <motion.div
+                initial={{ width: "24%" }}
+                animate={{ width: "86%" }}
+                transition={{ duration: 1.5, delay: 0.65, ease: "easeOut" }}
+                className="h-full rounded-full bg-[#A020F0] shadow-[0_0_26px_rgba(160,32,240,0.9)]"
+              />
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function PhoneProof() {
-  return (
-    <div className="relative mx-auto w-fit lg:ml-auto lg:mr-0">
-      <div className="absolute -inset-10 rounded-full bg-purple-700/24 blur-[80px]" />
-      <div className="relative rounded-[42px] border border-white/10 bg-[#050506] p-2 shadow-[0_0_90px_rgba(109,40,217,0.34),0_42px_110px_rgba(0,0,0,0.9)]">
-        <div className="relative h-[520px] w-[256px] overflow-hidden rounded-[34px] border border-white/[0.08] bg-black sm:h-[610px] sm:w-[300px]">
-          <div className="absolute left-1/2 top-3 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
-          <div className="h-full bg-[radial-gradient(circle_at_70%_12%,rgba(124,58,237,0.3),transparent_36%),#030304] px-4 pb-4 pt-11">
-            <div className="flex items-center justify-between">
-              <p className="text-[22px] font-black uppercase tracking-[-0.06em]">
-                DARKKICK
-              </p>
-              <span className="h-9 w-9 rounded-full border border-purple-400/40 bg-purple-500/10" />
-            </div>
-            <p className="mt-2 text-[12px] text-zinc-500">private messenger</p>
-
-            <div className="mt-8 rounded-3xl border border-purple-400/30 bg-purple-500/12 p-4">
-              <p className="text-[12px] uppercase tracking-[0.18em] text-purple-200">
-                live room
-              </p>
-              <p className="mt-3 text-[24px] font-bold leading-none tracking-[-0.04em]">
-                Без слежки.
-              </p>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {["Чаты", "Звонки", "Профиль"].map((item) => (
-                <div
-                  key={item}
-                  className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.04] p-3"
-                >
-                  <span className="h-10 w-10 rounded-full bg-white" />
-                  <div className="flex-1">
-                    <p className="text-[14px] font-bold">{item}</p>
-                    <div className="mt-2 h-2 w-3/4 rounded-full bg-white/10" />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="absolute inset-x-4 bottom-4 rounded-[26px] border border-white/[0.08] bg-[#09090b]/95 p-3">
-              <div className="flex justify-around text-[10px] uppercase tracking-[0.14em] text-zinc-500">
-                <span className="text-purple-300">chat</span>
-                <span>call</span>
-                <span>me</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </motion.div>
   );
 }
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-black text-white">
-      <section
-        id="top"
-        className="relative isolate min-h-[100svh] overflow-hidden px-5 pb-16 pt-8 sm:px-8 lg:px-12 lg:pb-20 lg:pt-10"
-      >
-        <div className="pointer-events-none absolute inset-0 -z-20">
-          <Image
-            src="/dark-angel-hero.png"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-20 sm:opacity-24 lg:object-[72%_center] lg:opacity-30"
-          />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_35%,rgba(88,28,135,0.26),transparent_34%),linear-gradient(90deg,#000_0%,rgba(0,0,0,0.94)_34%,rgba(0,0,0,0.7)_62%,#000_100%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.34)_0%,#000_96%)] lg:bg-[linear-gradient(180deg,rgba(0,0,0,0.12)_0%,#000_100%)]" />
+    <main className="min-h-screen overflow-hidden">
+      <Header />
+
+      <section className="relative px-4 pb-20 pt-32 sm:px-6 sm:pt-36 lg:pb-28 lg:pt-44">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65 }}
+              className="glass mb-7 inline-flex items-center gap-3 rounded-full px-4 py-2 text-sm text-white/76"
+            >
+              <span className="size-2 rounded-full bg-[#A020F0] shadow-[0_0_18px_#A020F0]" />
+              Messenger for private circles
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.78, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="text-balance max-w-4xl text-5xl font-semibold leading-[0.96] tracking-normal text-white sm:text-6xl lg:text-7xl"
+            >
+              Darkkick
+              <span className="block bg-gradient-to-r from-white via-[#D8A8FF] to-[#A020F0] bg-clip-text text-transparent">
+                приватный мессенджер нового класса
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.18 }}
+              className="mt-7 max-w-2xl text-lg leading-8 text-white/66 sm:text-xl"
+            >
+              Атмосферное пространство для переписки, файлов и закрытых команд.
+              Минимум шума, максимум контроля, премиальная темная эстетика.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.28 }}
+              className="mt-9 flex flex-col gap-4 sm:flex-row"
+            >
+              <a
+                href="#download"
+                className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#A020F0] px-7 text-base font-semibold text-white shadow-[0_18px_60px_rgba(160,32,240,0.42)] transition hover:scale-[1.02] hover:bg-[#b13cff]"
+              >
+                Скачать Darkkick
+              </a>
+              <a
+                href="#screenshots"
+                className="glass inline-flex min-h-14 items-center justify-center rounded-full px-7 text-base font-semibold text-white/86 transition hover:bg-white/12"
+              >
+                Смотреть интерфейс
+              </a>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.45 }}
+              className="mt-10 grid max-w-xl grid-cols-3 gap-3"
+            >
+              {["256-bit", "Private AI", "Cross-device"].map((item) => (
+                <div key={item} className="glass rounded-2xl px-3 py-4 text-center">
+                  <p className="text-sm font-semibold text-white">{item}</p>
+                  <p className="mt-1 text-xs text-white/46">secured</p>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          <HeroPhone />
         </div>
+      </section>
 
-        <header className="mx-auto flex max-w-[1320px] items-center justify-between">
-          <a
-            href="#top"
-            className="text-[22px] font-black uppercase leading-none tracking-[-0.06em] text-white sm:text-[28px]"
-          >
-            DARKKICK
-          </a>
-          <a
-            href={githubUrl}
-            className="text-[12px] font-bold uppercase tracking-[0.18em] text-zinc-500 transition hover:text-purple-300"
-          >
-            GitHub
-          </a>
-        </header>
-
-        <div className="mx-auto grid max-w-[1320px] gap-12 pt-20 sm:pt-28 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16 lg:pt-24">
-          <div className="max-w-[620px]">
-            <p className="text-[12px] font-bold uppercase tracking-[0.28em] text-purple-300">
-              Private messenger
-            </p>
-            <h1 className="mt-5 text-[clamp(64px,18vw,128px)] font-black uppercase leading-[0.82] tracking-[-0.075em] text-white lg:text-[138px]">
-              DARKKICK
-            </h1>
-            <h2 className="mt-8 max-w-[600px] text-[clamp(32px,8vw,64px)] font-semibold leading-[0.98] tracking-[-0.055em] text-white">
-              Без границ.
-              <br />
-              <span className="text-purple-300">Без слежки.</span>
-            </h2>
-            <p className="mt-6 max-w-[470px] text-[16px] leading-7 text-zinc-400 sm:text-[18px] sm:leading-8">
-              Приватный мессенджер с темным характером, минимальным сбором
-              данных и фокусом на личное общение.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a
-                href={apkDownloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-14 items-center justify-center gap-3 rounded-full bg-white px-7 text-[14px] font-black uppercase tracking-[0.08em] text-black shadow-[0_0_44px_rgba(255,255,255,0.18)] transition hover:bg-purple-200"
-              >
-                <DownloadIcon className="h-5 w-5" />
-                Скачать
-              </a>
-              <a
-                href="#product"
-                className="inline-flex h-14 items-center justify-center gap-3 rounded-full border border-white/15 bg-white/[0.035] px-7 text-[14px] font-bold uppercase tracking-[0.08em] text-white transition hover:border-purple-300/60 hover:text-purple-200"
-              >
-                Продукт
-                <ArrowIcon />
-              </a>
+      <section id="features" className="px-4 py-20 sm:px-6 lg:py-28">
+        <motion.div {...fadeUp} className="mx-auto max-w-7xl">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.35em] text-[#A020F0]">
+                Features
+              </p>
+              <h2 className="text-balance mt-4 max-w-3xl text-4xl font-semibold tracking-normal sm:text-5xl">
+                Все, что нужно закрытому общению
+              </h2>
             </div>
-          </div>
-
-          <div className="lg:pl-8">
-            <PhoneProof />
-          </div>
-        </div>
-      </section>
-
-      <section id="product" className="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="mx-auto max-w-[1180px]">
-          <div className="mb-10 flex flex-col gap-4 sm:mb-14 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="max-w-[650px] text-[clamp(38px,7vw,76px)] font-semibold leading-[0.95] tracking-[-0.06em]">
-              Product proof,
-              <br />
-              not promises.
-            </h2>
-            <p className="max-w-[330px] text-[15px] leading-7 text-zinc-500">
-              Черный интерфейс, чистые состояния, быстрый доступ к главным
-              функциям.
+            <p className="max-w-md text-base leading-7 text-white/58">
+              Darkkick ощущается как приватный клуб: быстрый, тихий, защищенный и визуально цельный.
             </p>
           </div>
-          <MessengerShot />
-        </div>
-      </section>
 
-      <section id="privacy" className="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="mx-auto max-w-[1180px] border-y border-white/[0.08] py-16 sm:py-24">
-          <h2 className="max-w-[900px] text-[clamp(42px,8vw,92px)] font-semibold leading-[0.94] tracking-[-0.065em]">
-            Минимальный сбор данных.
-            <br />
-            <span className="text-purple-300">Максимальный контроль.</span>
-          </h2>
-          <p className="mt-8 max-w-[620px] text-[17px] leading-8 text-zinc-400">
-            DARKKICK строится вокруг личного пространства: меньше лишней
-            идентификации, меньше шума, больше контроля над общением.
-          </p>
-        </div>
-      </section>
-
-      <section id="features" className="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="mx-auto max-w-[1180px]">
-          <div className="grid gap-4 md:grid-cols-3">
-            {features.map((feature) => (
-              <article
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((feature, index) => (
+              <motion.article
                 key={feature.title}
-                className="min-h-[260px] rounded-[28px] border border-white/[0.08] bg-[#050506] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-9"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.58, delay: index * 0.08 }}
+                className="glass group rounded-3xl p-6 transition hover:-translate-y-1 hover:border-[#A020F0]/45"
               >
-                <p className="text-[12px] font-bold uppercase tracking-[0.22em] text-purple-300">
-                  Core
-                </p>
-                <h3 className="mt-12 text-[42px] font-semibold leading-none tracking-[-0.055em]">
-                  {feature.title}
-                </h3>
-                <p className="mt-6 text-[15px] leading-7 text-zinc-500">
-                  {feature.text}
-                </p>
-              </article>
+                <div className="mb-8 inline-flex rounded-2xl border border-[#A020F0]/35 bg-[#A020F0]/14 px-3 py-2 text-sm font-bold text-[#E8C9FF]">
+                  {feature.stat}
+                </div>
+                <h3 className="text-xl font-semibold">{feature.title}</h3>
+                <p className="mt-4 text-sm leading-7 text-white/58">{feature.text}</p>
+              </motion.article>
+            ))}
+          </div>
+        </motion.div>
+      </section>
+
+      <section id="screenshots" className="px-4 py-20 sm:px-6 lg:py-28">
+        <div className="mx-auto max-w-7xl">
+          <motion.div {...fadeUp} className="mx-auto mb-12 max-w-3xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.35em] text-[#A020F0]">
+              Screenshots
+            </p>
+            <h2 className="text-balance mt-4 text-4xl font-semibold tracking-normal sm:text-5xl">
+              Интерфейс, который выглядит дорого даже в тишине
+            </h2>
+          </motion.div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {screenshots.map((screen, index) => (
+              <motion.div
+                key={screen.label}
+                initial={{ opacity: 0, y: 36 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.68, delay: index * 0.11 }}
+                className="glass-deep noise min-h-[460px] overflow-hidden rounded-[2rem] p-4"
+              >
+                <div className="flex h-full flex-col rounded-[1.45rem] border border-white/10 bg-black/44 p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full border border-[#A020F0]/35 bg-[#A020F0]/16 px-3 py-1 text-xs font-semibold text-[#E3B9FF]">
+                      {screen.label}
+                    </span>
+                    <span className="size-9 rounded-full bg-white/10" />
+                  </div>
+                  <h3 className="mt-8 text-3xl font-semibold">{screen.title}</h3>
+                  <div className="mt-7 space-y-3">
+                    {screen.lines.map((line, lineIndex) => (
+                      <div
+                        key={line}
+                        className="rounded-2xl border border-white/10 bg-white/7 p-4"
+                      >
+                        <div className="mb-3 flex items-center gap-3">
+                          <span className="size-8 rounded-full bg-[#A020F0]/30" />
+                          <span className="text-sm font-medium text-white/82">{line}</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-white/10">
+                          <div
+                            className="h-2 rounded-full bg-[#A020F0]"
+                            style={{ width: `${72 - lineIndex * 12}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-auto grid grid-cols-3 gap-2 pt-8">
+                    {[0, 1, 2].map((item) => (
+                      <span key={item} className="h-16 rounded-2xl bg-white/8" />
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="independent" className="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-          <h2 className="text-[clamp(44px,8vw,96px)] font-semibold leading-[0.94] tracking-[-0.07em]">
-            Без команды.
-            <br />
-            Без инвесторов.
-            <br />
-            <span className="text-purple-300">Без корпорации.</span>
-          </h2>
-          <p className="max-w-[510px] text-[17px] leading-8 text-zinc-400 lg:pb-2">
-            DARKKICK solo-developed: независимый продукт, собранный вручную
-            вокруг приватности, атмосферы и контроля над собственным общением.
-          </p>
-        </div>
-      </section>
-
-      <section id="download" className="px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="relative mx-auto overflow-hidden rounded-[34px] border border-purple-400/25 bg-[#050506] px-6 py-14 shadow-[0_0_90px_rgba(109,40,217,0.22)] sm:px-12 sm:py-20 lg:max-w-[1180px]">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(124,58,237,0.34),transparent_38%)]" />
-          <div className="relative z-10 mx-auto max-w-[780px] text-center">
-            <p className="text-[clamp(64px,14vw,132px)] font-black uppercase leading-[0.82] tracking-[-0.075em]">
-              DARKKICK
+      <section id="download" className="px-4 py-20 sm:px-6 lg:py-28">
+        <motion.div
+          {...fadeUp}
+          className="glass-deep noise mx-auto grid max-w-7xl gap-10 overflow-hidden rounded-[2rem] p-6 sm:p-10 lg:grid-cols-[1fr_0.82fr] lg:p-12"
+        >
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.35em] text-[#A020F0]">
+              Download
             </p>
-            <h2 className="mt-8 text-[clamp(32px,7vw,64px)] font-semibold leading-[0.98] tracking-[-0.06em]">
-              Начало чего-то большего.
+            <h2 className="text-balance mt-5 max-w-3xl text-4xl font-semibold tracking-normal sm:text-5xl">
+              Запускай приватные разговоры с любого устройства
             </h2>
-            <a
-              href={apkDownloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mx-auto mt-10 inline-flex h-14 items-center justify-center gap-3 rounded-full bg-white px-8 text-[14px] font-black uppercase tracking-[0.08em] text-black transition hover:bg-purple-200 sm:h-16 sm:px-11"
-            >
-              <DownloadIcon className="h-5 w-5" />
-              Скачать
-            </a>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-white/62">
+              Darkkick готов для iOS, Android, macOS, Windows и Web. Единый аккаунт,
+              синхронизация устройств и защищенный доступ без компромиссов.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              {["App Store", "Google Play", "Desktop"].map((store) => (
+                <a
+                  key={store}
+                  href="#"
+                  className="inline-flex min-h-14 items-center justify-center rounded-2xl border border-white/14 bg-white/9 px-6 font-semibold text-white transition hover:border-[#A020F0]/55 hover:bg-[#A020F0]/18"
+                >
+                  {store}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
+
+          <div className="grid content-end gap-4 sm:grid-cols-2">
+            {["Private key", "Stealth lock", "Cloud sync", "No noise"].map((item) => (
+              <div key={item} className="rounded-3xl border border-white/12 bg-black/24 p-5">
+                <span className="mb-8 block size-11 rounded-2xl bg-[#A020F0]/28 purple-ring" />
+                <p className="text-lg font-semibold">{item}</p>
+                <p className="mt-2 text-sm text-white/48">Included in Darkkick</p>
+              </div>
+            ))}
+          </div>
+        </motion.div>
       </section>
 
-      <footer className="px-5 py-10 sm:px-8 lg:px-12">
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-6 border-t border-white/[0.08] pt-8 text-[13px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-black uppercase tracking-[-0.04em] text-white">
-            DARKKICK
-          </p>
-          <nav className="flex flex-wrap gap-x-6 gap-y-3">
-            <a className="transition hover:text-purple-300" href="/privacy">
-              Privacy Policy
+      <footer className="px-4 pb-10 pt-8 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-white/10 pt-8 text-sm text-white/48 md:flex-row md:items-center md:justify-between">
+          <Logo />
+          <p>© 2026 Darkkick. Premium private messenger.</p>
+          <div className="flex gap-5">
+            <a href="#" className="transition hover:text-white">
+              Privacy
             </a>
-            <a className="transition hover:text-purple-300" href="/terms">
-              Terms of Service
+            <a href="#" className="transition hover:text-white">
+              Terms
             </a>
-            <a className="transition hover:text-purple-300" href="/support">
+            <a href="#" className="transition hover:text-white">
               Support
             </a>
-            <a className="transition hover:text-purple-300" href={githubUrl}>
-              GitHub
-            </a>
-          </nav>
+          </div>
         </div>
       </footer>
     </main>
